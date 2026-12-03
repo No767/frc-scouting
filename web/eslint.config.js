@@ -21,6 +21,9 @@ export default defineConfig([
 
     // Shadcn/ui components
     "src/components/ui",
+
+    // Versioned components
+    "!src/components/scouting/2025"
   ]),
 
   {
