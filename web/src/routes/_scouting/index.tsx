@@ -13,7 +13,7 @@ import { CommentToggle } from "@/components/app/comment-toggle";
 import { HoldButton } from "@/components/app/hold-button";
 import { Lightbox } from "@/components/app/lightbox";
 import { QRCode } from "@/components/app/qrcode";
-import { type CoralLevels, Coral } from "@/components/scouting/coral";
+import { type CoralLevels, Coral } from "@/components/scouting/2025/coral";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";

@@ -15,7 +15,13 @@
       "capabilities": ["react", "react:19", "shadcn"]
     }
   },
-  "ignorePatterns": ["node_modules", "dist", "src/routeTree.gen.ts", "src/components/ui"],
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "src/routeTree.gen.ts",
+    "src/components/ui",
+    "!src/components/scouting/2025"
+  ],
   "overrides": [
     {
       "files": ["**/*.{ts,tsx}"],
