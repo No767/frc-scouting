@@ -181,17 +181,15 @@ versions disagree.
 
 This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following commands are available:
 
-| Command | Purpose |
-|---|---|
-| `pnpm dev` | Dev server with hot reload |
-| `pnpm typecheck` | Type check — Biome does **not** check types |
-| `pnpm build` | Production build into `dist/` |
-| `pnpm preview` | Serve the production build locally |
-| `pnpm biome check --write src/` | Format and fix lint issues |
+| Command                         | Purpose                                     |
+| ------------------------------- | ------------------------------------------- |
+| `pnpm dev`                      | Dev server with hot reload                  |
+| `pnpm typecheck`                | Type check — Biome does **not** check types |
+| `pnpm build`                    | Production build into `dist/`               |
+| `pnpm preview`                  | Serve the production build locally          |
+| `pnpm biome check --write src/` | Format and fix lint issues                  |
 
 Run `pnpm typecheck` before committing. CI runs it and will fail the build.
-
-
 
 ## Troubleshooting
 
@@ -230,7 +228,6 @@ A dependency was published too recently for pnpm's supply-chain policy. This
 is working as intended. Wait a day, or delete `web/pnpm-lock.yaml` and
 run `pnpm install` for a fresh resolution.
 
-
 ## Getting Started
 
 To run this application:
@@ -248,7 +245,6 @@ so the dev server uses the same path. `http://localhost:3000/` will not work.
 ## Styling
 
 This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
 
 ## Routing
 
@@ -279,7 +275,6 @@ Then anywhere in your JSX you can use it like so:
 This will create a link that will navigate to the `/about` route.
 
 More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
 
 # Learn More
 
