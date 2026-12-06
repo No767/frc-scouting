@@ -1,0 +1,27 @@
+{
+  "markdown": {
+    "emphasisKind": "asterisks",
+    "strongKind": "asterisks"
+  },
+  "yaml": {
+    "quotes": "preferDouble",
+    "indentBlockSequenceInMap": true,
+    "preferSingleLine": false,
+    "trailingComma": true,
+    "formatComments": false,
+    "proseWrap": "preserve",
+    "associations": ["**/*.{yaml,yml}"]
+  },
+  "json": {
+    "lineWidth": 120
+  },
+  "excludes": [
+    "**/pnpm-lock.yaml"
+  ],
+  "plugins": [
+    "npm:@dprint/markdown@0.25.0",
+    "npm:dprint-plugin-yaml@0.6.0",
+    "npm:@dprint/json@0.25.1",
+    "npm:@dprint/toml@0.8.0"
+  ]
+}

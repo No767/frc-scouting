@@ -2,12 +2,13 @@
 node = "26.14.0"
 pnpm = "12.26.0"
 
+dprint = "0.66.1"
+
 [settings]
 experimental = true
 lockfile = true
 locked_verify_provenance = true
 pin = true
-
 
 [tasks."web:dev"]
 alias = ["web:up"]
@@ -56,4 +57,14 @@ run = "oxfmt --write src"
 description = "Lints and formats the react codebase"
 env._.path = "./web/node_modules/.bin"
 dir = "{{ config_root }}/web"
-run = [{"task" = "web:lint"}, { "task" = "web:format"}]
+run = [{ "task" = "web:lint" }, { "task" = "web:format" }]
+
+[tasks."dprint:format"]
+description = "Formats files via dprint"
+dir = "{{ config_root }}"
+run = "dprint fmt"
+
+[tasks."dprint:format:check"]
+description = "Checks for unformatted changes"
+dir = "{{ config_root }}"
+run = "dprint check"

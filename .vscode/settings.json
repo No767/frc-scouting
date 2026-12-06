@@ -1,21 +1,21 @@
 {
-	"files.watcherExclude": {
-		"**/routeTree.gen.ts": true
-	},
-	"search.exclude": {
-		"**/routeTree.gen.ts": true
-	},
-	"files.readonlyInclude": {
-		"**/routeTree.gen.ts": true
-	},
-	"files.associations": {
-		"*.css": "tailwindcss"
-	},
-	"editor.defaultFormatter": "oxc.oxc-vscode",
-	"editor.formatOnSave": true,
-	"editor.formatOnSaveMode": "file",
-	"git.openRepositoryInParentFolders": "always",
-	"js/ts.tsdk.path": "./web/node_modules/typescript/lib",
-	"oxc.path.oxfmt": "${workspaceFolder}/web/node_modules/.bin/oxfmt",
-	"oxc.fmt.configPath": "${workspaceFolder}/web/.oxfmtrc.json"
+  "files.watcherExclude": {
+    "**/routeTree.gen.ts": true
+  },
+  "search.exclude": {
+    "**/routeTree.gen.ts": true
+  },
+  "files.readonlyInclude": {
+    "**/routeTree.gen.ts": true
+  },
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "git.openRepositoryInParentFolders": "always",
+  "js/ts.tsdk.path": "./web/node_modules/typescript/lib",
+  "oxc.path.oxfmt": "${workspaceFolder}/web/node_modules/.bin/oxfmt",
+  "oxc.fmt.configPath": "${workspaceFolder}/web/.oxfmtrc.json"
 }
