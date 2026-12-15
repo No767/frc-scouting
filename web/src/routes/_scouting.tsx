@@ -100,7 +100,11 @@ const BLANK_SCOUTING_FORM: ScoutingFormValues = {
 /// Zod schemas
 
 export const startSchema = z.object({
-  scouterName: z.string().trim().min(1, "Enter your name."),
+  scouterName: z
+    .string()
+    .max(75, "Keep your name to 75 characters or fewer.")
+    .trim()
+    .min(1, "Enter your name."),
   eventCode: z.enum(EVENT_CODES.map((event) => event.value)),
   matchNumber: z
     .number()

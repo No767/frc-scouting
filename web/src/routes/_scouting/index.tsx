@@ -72,6 +72,8 @@ interface StepNodeProps {
 
 const TEXT_FIELDS = ["start.scouterName", "start.team", "notes"] as const;
 
+const NOTES_MAX_LENGTH = 500;
+
 const CLIMBS = [
   { value: "no_attempt", label: "No Attempt", shortLabel: "No Attempt" },
   { value: "park", label: "Park w/o Attempt", shortLabel: "Park w/o Attempt" },
@@ -363,6 +365,15 @@ function ScoutingIndexPage() {
     [form, setConfirmed],
   );
 
+  const scouterNameListeners = useMemo(
+    () => ({
+      onChange: () => {
+        setConfirmed(false);
+      },
+    }),
+    [setConfirmed],
+  );
+
   const handleConfirmHold = useCallback(() => {
     void startGroup.handleSubmit();
   }, [startGroup]);
@@ -551,7 +562,11 @@ function ScoutingIndexPage() {
             <span className="text-[11px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
               Match setup
             </span>
-            <form.Field name="start.scouterName" validators={SCOUTER_NAME_VALIDATORS}>
+            <form.Field
+              name="start.scouterName"
+              validators={SCOUTER_NAME_VALIDATORS}
+              listeners={scouterNameListeners}
+            >
               {(field) => (
                 <Field className="gap-1.5">
                   <FieldLabel htmlFor="scouterName">Scouter Name</FieldLabel>
@@ -688,6 +703,7 @@ function ScoutingIndexPage() {
                       <Input
                         name="start.team"
                         inputMode="numeric"
+                        maxLength={5}
                         placeholder="Team number"
                         aria-label="Team number"
                         aria-invalid={field.state.meta.isTouched && !field.state.meta.isValid}
@@ -891,30 +907,47 @@ function ScoutingIndexPage() {
               "max-lg:landscape:mt-0 max-lg:landscape:gap-2 max-lg:landscape:pt-2",
             )}
           >
-            <Label
-              htmlFor="notes"
-              className={cn(
-                "px-1 text-lg font-semibold",
-                "sm:px-0 max-lg:landscape:px-0 max-lg:landscape:text-[15px]",
-              )}
-            >
-              Additional Notes
-            </Label>
             <form.Field name="notes">
               {(field) => (
-                <Textarea
-                  id="notes"
-                  name="notes"
-                  placeholder="Type additional comments here."
-                  value={field.state.value}
-                  onChange={handleText}
-                  className={cn(
-                    "min-h-22 rounded-[16px] px-4 py-3",
-                    "sm:min-h-26 sm:rounded-[18px] sm:px-4.5 sm:py-3.5 md:text-[15px]",
-                    "xl:min-h-24 xl:resize-y xl:rounded-[16px] xl:px-4 xl:py-3 xl:text-sm",
-                    "max-lg:landscape:min-h-18 max-lg:landscape:rounded-[14px] max-lg:landscape:px-3.5 max-lg:landscape:py-2.5 max-lg:landscape:text-sm",
-                  )}
-                />
+                <>
+                  <div
+                    className={cn(
+                      "flex items-baseline justify-between px-1",
+                      "sm:px-0 max-lg:landscape:px-0",
+                    )}
+                  >
+                    <Label
+                      htmlFor="notes"
+                      className="text-lg font-semibold max-lg:landscape:text-[15px]"
+                    >
+                      Additional Notes
+                    </Label>
+                    <span
+                      className={cn(
+                        "text-[13px] max-lg:landscape:text-xs",
+                        field.state.value.length >= NOTES_MAX_LENGTH
+                          ? "text-destructive"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {field.state.value.length}/{NOTES_MAX_LENGTH} characters
+                    </span>
+                  </div>
+                  <Textarea
+                    id="notes"
+                    name="notes"
+                    maxLength={NOTES_MAX_LENGTH}
+                    placeholder="Type additional comments here."
+                    value={field.state.value}
+                    onChange={handleText}
+                    className={cn(
+                      "min-h-22 rounded-[16px] px-4 py-3",
+                      "sm:min-h-26 sm:rounded-[18px] sm:px-4.5 sm:py-3.5 md:text-[15px]",
+                      "xl:min-h-24 xl:resize-y xl:rounded-[16px] xl:px-4 xl:py-3 xl:text-sm",
+                      "max-lg:landscape:min-h-18 max-lg:landscape:rounded-[14px] max-lg:landscape:px-3.5 max-lg:landscape:py-2.5 max-lg:landscape:text-sm",
+                    )}
+                  />
+                </>
               )}
             </form.Field>
           </section>
