@@ -1,0 +1,3 @@
+# Enable Global Virtual Store (GVS) to heavily increase performance
+virtualStoreType: global
+addMissingPeerTypes: true
