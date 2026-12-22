@@ -109,6 +109,18 @@ test of 200 scans, `asqlite` without a lock kept 28. `apsw` with `async_run()` a
 The `apsw` async mode is described in
 [Concurrency & Async](https://rogerbinns.github.io/apsw/async.html).
 
+## Command-line library
+
+| Library              | Runs `async def` commands |
+| -------------------- | ------------------------- |
+| `cyclopts` 5.8.1     | Yes                       |
+| `asyncclick` 8.4.2.1 | Yes, as a fork of `click` |
+| `click` 8.5.1        | No                        |
+| `typer` 0.29.5       | No                        |
+
+`cyclopts` was chosen. Its `Env` config reads the `SCAN_` environment variables, and
+an option takes priority over the variable. Both were tested.
+
 ## Research
 
 | Design rule                               | Source                                                                                        |

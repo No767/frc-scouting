@@ -281,17 +281,27 @@ Docker Compose stack.
 | Purpose             | Tool                |
 | ------------------- | ------------------- |
 | Python and packages | uv                  |
+| Command line        | `cyclopts`          |
 | Concurrency         | asyncio             |
 | HTTP                | `aiohttp[speedups]` |
 | SQLite              | `apsw`              |
 | Type checks         | ty                  |
 
-The program needs these settings:
+Pass each setting as an option or as an environment variable. If both are set, the
+option is used.
 
-- SQLite file path
-- Serial port, or keyboard mode
-- Spreadsheet ID, raw tab name, and Google credentials
-- Litestar URL and credentials
+| Setting                 | Option                 | Environment variable      | Default                 |
+| ----------------------- | ---------------------- | ------------------------- | ----------------------- |
+| SQLite file             | `--db`                 | `SCAN_DB`                 | `scans.db`              |
+| Serial port             | `--port`               | `SCAN_PORT`               | None, for keyboard mode |
+| Spreadsheet ID          | `--sheet-id`           | `SCAN_SHEET_ID`           | None                    |
+| Raw tab name            | `--sheet-tab`          | `SCAN_SHEET_TAB`          | `raw`                   |
+| Google credentials file | `--google-credentials` | `SCAN_GOOGLE_CREDENTIALS` | None                    |
+| Litestar URL            | `--litestar-url`       | `SCAN_LITESTAR_URL`       | None                    |
+| Litestar token          | None                   | `SCAN_LITESTAR_TOKEN`     | None                    |
+
+The Litestar token has no option because other users of the laptop can see the
+options of a running program.
 
 If the settings for one destination are missing, the program shows which setting
 is missing and runs without that destination.
