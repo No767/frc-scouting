@@ -70,12 +70,16 @@ sequenceDiagram
     Program->>DB: Save the scan
     DB-->>Program: Committed
     Program-->>Operator: Saved: QM14, Red 2
-    par Sheets sender
+    Note over Program,Litestar: Parallel: both senders run at the same time
+    rect rgba(128, 128, 128, 0.15)
+        Note over Program,Sheets: Sheets sender
         Program->>Sheets: Read the ID column
         Program->>Sheets: Append the missing rows
         Sheets-->>Program: Done
         Program->>DB: Record that Sheets has the scan
-    and Litestar sender
+    end
+    rect rgba(128, 128, 128, 0.15)
+        Note over Program,Litestar: Litestar sender
         Program->>Litestar: POST the scan
         Litestar-->>Program: Saved to Postgres
         Program->>DB: Record that Litestar has the scan
