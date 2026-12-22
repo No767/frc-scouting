@@ -89,7 +89,7 @@ Four candidates were written separately, each with its own direction. An indepen
 - *Compare as a separate task from send.* A compare that started before a send could unmark it.
 - *`gspread-asyncio`.* It retries forever by default. Everything it adds would have to be switched off, so the design uses plain `gspread` in a thread.
 
-**Checked:** `mypy --strict` passes. A throwaway implementation that followed the TODO comments was replayed against fake destinations: crash between append and mark, lost reply, replacement laptop before and after its first compare, one destination down, a bug in one sender, a full disk, a refused record, a deleted row, and 300 random mixes of these. Every scan reported as saved ended up in the fake Sheet exactly once. No real scanner, Google account, Litestar app, power cut or Windows machine was involved.
+**Checked:** `ty check` passes. A throwaway implementation that followed the TODO comments was replayed against fake destinations: crash between append and mark, lost reply, replacement laptop before and after its first compare, one destination down, a bug in one sender, a full disk, a refused record, a deleted row, and 300 random mixes of these. Every scan reported as saved ended up in the fake Sheet exactly once. No real scanner, Google account, Litestar app, power cut or Windows machine was involved.
 
 ## Tradeoffs accepted
 
