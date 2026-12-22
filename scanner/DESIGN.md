@@ -289,6 +289,7 @@ Docker Compose stack.
 | Concurrency         | asyncio             |
 | HTTP                | `aiohttp[speedups]` |
 | SQLite              | `apsw`              |
+| Data validation     | `msgspec`           |
 | Type checks         | ty                  |
 
 The program needs these settings:
