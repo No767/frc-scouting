@@ -120,6 +120,15 @@ The `apsw` async mode is described in
 
 `cyclopts` was chosen.
 
+## Settings and secrets
+
+This is the plan for how settings reach the program. It is not part of `DESIGN.md`.
+
+- A config file holds the settings that are not secret.
+- Each secret is a file in `/run/secrets`, the same way Docker secrets work.
+
+The secrets are the Google credentials and the Litestar credentials.
+
 ## Research
 
 | Design rule                               | Source                                                                                        |
