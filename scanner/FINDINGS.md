@@ -118,8 +118,7 @@ The `apsw` async mode is described in
 | `click` 8.5.1        | No                        |
 | `typer` 0.29.5       | No                        |
 
-`cyclopts` was chosen. Its `Env` config reads the `SCAN_` environment variables, and
-an option takes priority over the variable. Both were tested.
+`cyclopts` was chosen.
 
 ## Research
 
