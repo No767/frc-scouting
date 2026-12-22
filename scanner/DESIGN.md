@@ -282,15 +282,16 @@ The program is a Python script in `scanner/`. It is run directly and is not buil
 or installed as a package. It must run on a laptop without Docker, and in the
 Docker Compose stack.
 
-| Purpose             | Tool                |
-| ------------------- | ------------------- |
-| Python and packages | uv                  |
-| Command line        | `cyclopts`          |
-| Concurrency         | asyncio             |
-| HTTP                | `aiohttp[speedups]` |
-| SQLite              | `apsw`              |
-| Data validation     | `msgspec`           |
-| Type checks         | ty                  |
+| Purpose             | Tool                              |
+| ------------------- | --------------------------------- |
+| Python and packages | uv                                |
+| Command line        | `cyclopts`                        |
+| Concurrency         | asyncio                           |
+| Event loop          | `uvloop`, or `winloop` on Windows |
+| HTTP                | `aiohttp[speedups]`               |
+| SQLite              | `apsw`                            |
+| Data validation     | `msgspec`                         |
+| Type checks         | ty                                |
 
 The program needs these settings:
 
