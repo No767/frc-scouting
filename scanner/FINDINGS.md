@@ -90,6 +90,25 @@ macOS, Docker, or a power cut.
 The source is `ClientManager._call` in `gspread_asyncio/__init__.py`, and
 `HTTPClient` and `BackOffHTTPClient` in `gspread/http_client.py`.
 
+## SQLite library
+
+| Library            | Async support            | Whole transaction in one call | Exits after a crash without closing |
+| ------------------ | ------------------------ | ----------------------------- | ----------------------------------- |
+| `apsw` 3.55.0.0    | `Connection.as_async()`  | `async_run()`                 | No                                  |
+| `asqlite` 2.0.0    | Wraps Python's `sqlite3` | No public method              | Yes                                 |
+| `aiosqlite` 0.22.1 | Wraps Python's `sqlite3` | No public method              | No                                  |
+
+`apsw` was chosen for `async_run()`. It also includes its own SQLite, so every
+laptop runs the same SQLite version.
+
+When a second task rolled back its transaction on the shared connection, a scan
+that was already reported as saved was lost with all three libraries. In a stress
+test of 200 scans, `asqlite` without a lock kept 28. `apsw` with `async_run()` and
+`asqlite` with an `asyncio.Lock` around every call each kept 200.
+
+The `apsw` async mode is described in
+[Concurrency & Async](https://rogerbinns.github.io/apsw/async.html).
+
 ## Research
 
 | Design rule                               | Source                                                                                        |

@@ -44,15 +44,17 @@ every scan directly from the scanner program.
 ## Rules
 
 1. Save a scan to SQLite before showing `Saved`.
-2. Never edit, correct, or reject a scan. Flag a problem, then save and send the
+2. Run each SQLite transaction as one `async_run()` call. Never leave a
+   transaction open across an `await`.
+3. Never edit, correct, or reject a scan. Flag a problem, then save and send the
    scan as usual.
-3. Give each destination its own sender. A sender that fails never stops
+4. Give each destination its own sender. A sender that fails never stops
    scanning or the other sender.
-4. Retry only in the sender. Turn off retries in every client library.
-5. Never copy data from one destination to the other.
-6. Treat the SQLite file as disposable. Do not back it up or restore it.
-7. Run one scouting laptop at a time.
-8. Keep matches on the phones until Google Sheets or Postgres has them.
+5. Retry only in the sender. Turn off retries in every client library.
+6. Never copy data from one destination to the other.
+7. Treat the SQLite file as disposable. Do not back it up or restore it.
+8. Run one scouting laptop at a time.
+9. Keep matches on the phones until Google Sheets or Postgres has them.
 
 ## One scan, start to finish
 
@@ -139,8 +141,16 @@ QR code without a checksum and does not flag it.
 `id` is unique in `scans`. `destination` and `id` together are unique in `held`. A
 scan is unsent when `held` has no row for it and that destination.
 
-Set these on every connection: `journal_mode=WAL`, `synchronous=FULL`, and
-`locking_mode=EXCLUSIVE`. On macOS, also set `fullfsync=ON`.
+The program opens one connection with `apsw.Connection.as_async()`, and every task
+shares it. Set `journal_mode=WAL`, `synchronous=FULL`, and
+`locking_mode=EXCLUSIVE` when it opens. On macOS, also set `fullfsync=ON`.
+
+The tasks also share the connection's transactions. If a sender leaves a
+transaction open and then rolls it back, a scan saved in between is lost. Rule 2
+prevents this.
+
+Close the connection in every exit path, including errors. An open connection
+keeps the program from exiting.
 
 ### Google Sheets raw tab
 
@@ -273,6 +283,7 @@ Docker Compose stack.
 | Python and packages | uv                  |
 | Concurrency         | asyncio             |
 | HTTP                | `aiohttp[speedups]` |
+| SQLite              | `apsw`              |
 | Type checks         | ty                  |
 
 The program needs these settings:
