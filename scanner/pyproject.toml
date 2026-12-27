@@ -8,7 +8,6 @@ dependencies = [
     "blake3~=1.0.12",
     "cyclopts~=5.8.1",
     "google-auth[aiohttp]~=2.63.7",
-    "gspread-asyncio~=3.0.0",
     "msgspec~=0.23.0",
     "pillow>=13.0.0",
     "pyyaml~=6.0.5",
