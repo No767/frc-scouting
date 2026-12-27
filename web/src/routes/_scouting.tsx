@@ -164,24 +164,25 @@ export function savedMatchKey(start: SavedMatch["start"]) {
 }
 
 export function toQrData(formValues: ScoutingFormValues) {
-  return [
-    formValues.start.eventCode,
-    formValues.start.matchNumber,
-    formValues.start.position,
-    formValues.start.team,
-    formValues.start.scouterName,
-    formValues.autoCoral.L1,
-    formValues.autoCoral.L2,
-    formValues.autoCoral.L3,
-    formValues.autoCoral.L4,
-    formValues.teleCoral.L1,
-    formValues.teleCoral.L2,
-    formValues.teleCoral.L3,
-    formValues.teleCoral.L4,
-    formValues.endgame,
-    ...COMMENTS.map((c) => (formValues.comments.includes(c) ? 1 : 0)),
-    formValues.notes.replaceAll(/[\t\n]/gu, " "),
-  ].join("\t");
+  // return [
+  //   formValues.start.eventCode,
+  //   formValues.start.matchNumber,
+  //   formValues.start.position,
+  //   formValues.start.team,
+  //   formValues.start.scouterName,
+  //   formValues.autoCoral.L1,
+  //   formValues.autoCoral.L2,
+  //   formValues.autoCoral.L3,
+  //   formValues.autoCoral.L4,
+  //   formValues.teleCoral.L1,
+  //   formValues.teleCoral.L2,
+  //   formValues.teleCoral.L3,
+  //   formValues.teleCoral.L4,
+  //   formValues.endgame,
+  //   ...COMMENTS.map((c) => (formValues.comments.includes(c) ? 1 : 0)),
+  //   formValues.notes.replaceAll(/[\t\n]/gu, " "),
+  // ].join("\t");
+  return JSON.stringify(formValues);
 }
 
 /// Tanstack Query options

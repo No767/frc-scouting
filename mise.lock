@@ -2,6 +2,39 @@
 
 lockfile_version = 3
 
+[[tools.atlas]]
+version = "1.4.0"
+backend = "aqua:ariga/atlas"
+specifiers = ["1.4.0"]
+
+[tools.atlas."platforms.linux-arm64"]
+checksum = "sha256:1ca47384b3107f2fe6460be6b07216a6fbd1438b87625af6cdfe24cd8b34fd3b"
+url = "https://atlasbinaries.com/atlas/atlas-linux-arm64-v1.4.0"
+
+[tools.atlas."platforms.linux-arm64-musl"]
+checksum = "sha256:1ca47384b3107f2fe6460be6b07216a6fbd1438b87625af6cdfe24cd8b34fd3b"
+url = "https://atlasbinaries.com/atlas/atlas-linux-arm64-v1.4.0"
+
+[tools.atlas."platforms.linux-x64"]
+checksum = "sha256:cc1ee303923d27044316b0ecb7d506ffc564f52dd8f969c71646357dbad3837b"
+url = "https://atlasbinaries.com/atlas/atlas-linux-amd64-v1.4.0"
+
+[tools.atlas."platforms.linux-x64-musl"]
+checksum = "sha256:cc1ee303923d27044316b0ecb7d506ffc564f52dd8f969c71646357dbad3837b"
+url = "https://atlasbinaries.com/atlas/atlas-linux-amd64-v1.4.0"
+
+[tools.atlas."platforms.macos-arm64"]
+checksum = "sha256:b70323b34f416fad6d675088644ed9ffee2a6d574c81ac06202a3a629d0927e0"
+url = "https://atlasbinaries.com/atlas/atlas-darwin-arm64-v1.4.0"
+
+[tools.atlas."platforms.macos-x64"]
+checksum = "sha256:11f2ffbc3bb088ee8dc894b53695964f3464df5b7f693c476749599ee0be505b"
+url = "https://atlasbinaries.com/atlas/atlas-darwin-amd64-v1.4.0"
+
+[tools.atlas."platforms.windows-x64"]
+checksum = "sha256:b45055d6dc21f634c8a940a7e6967037d41910d4d7962e3e0551508c79eb18ea"
+url = "https://atlasbinaries.com/atlas/atlas-windows-amd64-v1.4.0.exe"
+
 [[tools.dprint]]
 version = "0.67.1"
 backend = "aqua:dprint/dprint"
@@ -127,4 +160,51 @@ provenance = "github-attestations"
 checksum = "sha256:0b8b9573e705d006127853a4cc4f8214d549e112600ad07d0ac2041e2a197adb"
 url = "https://github.com/pnpm/pnpm/releases/download/v12.29.0/pnpm-win32-x64.zip"
 url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/857795075"
+provenance = "github-attestations"
+
+[[tools.uv]]
+version = "0.14.0"
+backend = "aqua:astral-sh/uv"
+specifiers = ["0.14.0"]
+
+[tools.uv."platforms.linux-arm64"]
+checksum = "sha256:8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257719"
+provenance = "github-attestations"
+
+[tools.uv."platforms.linux-arm64-musl"]
+checksum = "sha256:b2e6fd5c9810c7a510850c23d53b673c46c38cbdf88c20c20a4e2f2fcc6c699c"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257758"
+provenance = "github-attestations"
+
+[tools.uv."platforms.linux-x64"]
+checksum = "sha256:5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258101"
+provenance = "github-attestations"
+
+[tools.uv."platforms.linux-x64-musl"]
+checksum = "sha256:faea6f7a44be208b108a0356a889cad02491e558920276c8622cf8c9d2caca08"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258131"
+provenance = "github-attestations"
+
+[tools.uv."platforms.macos-arm64"]
+checksum = "sha256:9f29a3f22aff771cb5695eb5e3f77e359177e6d09ea0278b0aa3928ec6b63fb1"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898257654"
+provenance = "github-attestations"
+
+[tools.uv."platforms.macos-x64"]
+checksum = "sha256:07fdb9ee2c47f75a690aa112499a47795d16f4d4c6003e1fb039d129a7f75f45"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258066"
+provenance = "github-attestations"
+
+[tools.uv."platforms.windows-x64"]
+checksum = "sha256:4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258082"
 provenance = "github-attestations"

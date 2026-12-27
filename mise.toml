@@ -3,6 +3,8 @@ node = "26.15.0"
 pnpm = "12.29.0"
 
 dprint = "0.67.1"
+uv = "0.14.0"
+atlas = "1.4.0"
 
 [settings]
 experimental = true
@@ -68,3 +70,24 @@ run = "dprint fmt"
 description = "Checks for unformatted changes"
 dir = "{{ config_root }}"
 run = "dprint check"
+
+[tasks."scanner:lint"]
+description = "Lints the codebase by type checking and general linting"
+dir = "{{ config_root }}/scanner"
+env._.path = "{{ config_root }}/scanner/.venv/bin"
+run = ["ty check src --error-on-warning", "ruff check src --fix --exit-non-zero-on-fix"]
+
+[tasks."scanner:format"]
+description = "Formats the codebase"
+dir = "{{ config_root }}/scanner"
+env._.path = "{{ config_root }}/scanner/.venv/bin"
+run = "ruff format src"
+
+[tasks."scanner:check"]
+description = "Lint and format scanner codebase"
+run = [{ task = "scanner:lint" }, { task = "scanner:format" }]
+
+[tasks."scanner:schema:apply"]
+description = "Applies schema diffs to database"
+dir = "{{ config_root }}/scanner"
+run = "atlas schema apply --auto-approve --env dev"
