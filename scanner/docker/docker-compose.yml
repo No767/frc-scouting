@@ -1,0 +1,76 @@
+name: scanner
+
+x-hardening: &hard
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=32m
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  scanner:
+    <<: *hard
+    container_name: scanner
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      DATABASE_PATH: /data/scans.db
+      SERVICE_ACCOUNT_FILE: /run/secrets/serviceAccount
+    secrets:
+      - source: serviceAccount
+        uid: "999"
+        gid: "999"
+        mode: 0400
+    devices:
+      - /dev/ttyACM0:/dev/ttyACM0
+    group_add:
+      - dialout
+    volumes:
+      - ../config.yml:/scanner/config.yml:ro
+      - database:/data
+    read_only: false
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: always
+
+  database-init:
+    <<: *hard
+    container_name: scanner_database_init
+    image: alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+    user: 0:0
+    command: chown 999:999 /data
+    cap_add:
+      - CHOWN
+    volumes:
+      - database:/data
+    restart: "no"
+
+  migrate:
+    <<: *hard
+    container_name: scanner_migrate
+    image: arigaio/atlas:1.4.0@sha256:f8f5be451e4b102b631c31848eeeeb475b7b807ebca00f3d040eafbf06cc864c
+    user: 999:999
+    command: >
+      schema apply --auto-approve
+      --to file:///schema.sql
+      --url sqlite:///data/scans.db
+      --dev-url sqlite://dev?mode=memory
+    volumes:
+      - database:/data
+      - ../src/schema.sql:/schema.sql:ro
+    depends_on:
+      database-init:
+        condition: service_completed_successfully
+    restart: "no"
+
+
+secrets:
+  serviceAccount:
+    environment: SERVICE_ACCOUNT
+
+volumes:
+  database:

@@ -14,7 +14,7 @@ import msgspec
 import serialx
 from apsw.ext import DataClassRowFactory
 from blake3 import blake3
-from cyclopts import App, Parameter
+from cyclopts import App, Parameter, validators
 from google.auth.exceptions import RefreshError, TransportError
 from rich.logging import RichHandler
 
@@ -286,8 +286,9 @@ app = App(name="scanner")
 @app.default
 async def main(
     *,
+    database_path: Annotated[Path, Parameter(env_var="DATABASE_PATH", validator=validators.Path(exists=True, dir_okay=False))] = DATABASE_PATH,
     service_account_file: Annotated[
-        Optional[Path], Parameter(env_var="SERVICE_ACCOUNT_FILE")
+        Optional[Path], Parameter(env_var="SERVICE_ACCOUNT_FILE", validator=validators.Path(exists=True, dir_okay=False))
     ] = None,
 ) -> None:
     query = """
@@ -307,7 +308,7 @@ async def main(
             credentials=ServiceAccount.load_from_file(service_account_file),
         ) as sheets,
         ScannerCore(config) as scanner,
-        ScanDispatcher(sheets, DATABASE_PATH) as dispatcher,
+        ScanDispatcher(sheets, database_path) as dispatcher,
     ):
         scanner.loop.add_signal_handler(
             signal.SIGTERM, KeyboardInterruptHandler(scanner)
@@ -332,7 +333,7 @@ async def main(
         async for data in scanner.scan():
             scan_key = blake3(encoder.encode(data)).hexdigest()
 
-            async with connect(DATABASE_PATH) as connection:
+            async with connect(database_path) as connection:
                 tr = Transaction(connection)
                 await tr.start()
 
