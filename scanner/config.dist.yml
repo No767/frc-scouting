@@ -1,0 +1,9 @@
+# The serial port that the scanner is plugged into (e.g., COM3 or /dev/ttyACM0)
+serial_port: ""
+
+# The key of the spreadsheet, found in its URL
+# https://docs.google.com/spreadsheets/d/<spreadsheet_key>/edit
+spreadsheet_key: ""
+
+# Name of the tab of the spreadsheet
+tab_name: ""

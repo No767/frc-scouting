@@ -6,7 +6,7 @@ import logging
 import signal
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Optional, Self
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Optional, Self
 
 import apsw
 import apsw.bestpractice
@@ -14,7 +14,7 @@ import msgspec
 import serialx
 from apsw.ext import DataClassRowFactory
 from blake3 import blake3
-from cyclopts import App
+from cyclopts import App, Parameter
 from google.auth.exceptions import RefreshError, TransportError
 from rich.logging import RichHandler
 
@@ -87,11 +87,19 @@ class ServiceAccount(msgspec.Struct, frozen=True):
     client_email: str
     private_key: str
 
+    @classmethod
+    def load_from_file(cls, path: Optional[Path]) -> Optional[ServiceAccount]:
+        if not path:
+            return None
+
+        with path.open("rb") as f:
+            return msgspec.json.decode(f.read(), type=ServiceAccount)
+
 
 class ScannerConfig(msgspec.Struct):
     serial_port: str
     spreadsheet_key: str
-    service_account: ServiceAccount
+    tab_name: str
 
     @classmethod
     def load_from_file(cls, path: Optional[Path]) -> ScannerConfig:
@@ -103,7 +111,7 @@ class ScannerConfig(msgspec.Struct):
             return msgspec.yaml.decode(f.read(), type=ScannerConfig)
 
 
-### Application core utilites
+### Application core utilities
 
 
 class AppLogger:
@@ -133,7 +141,6 @@ class AppLogger:
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        self.root.info("Shutting down...")
         handlers = self.root.handlers[:]
 
         for handler in handlers:
@@ -277,7 +284,12 @@ app = App(name="scanner")
 
 
 @app.default
-async def main() -> None:
+async def main(
+    *,
+    service_account_file: Annotated[
+        Optional[Path], Parameter(env_var="SERVICE_ACCOUNT_FILE")
+    ] = None,
+) -> None:
     query = """
     INSERT INTO scans (
         scan_key, scouter_name, event_code, match_number, position, team,
@@ -290,9 +302,9 @@ async def main() -> None:
 
     async with (
         SheetClient(
-            config.service_account.client_email,
-            config.service_account.private_key,
             config.spreadsheet_key,
+            config.tab_name,
+            credentials=ServiceAccount.load_from_file(service_account_file),
         ) as sheets,
         ScannerCore(config) as scanner,
         ScanDispatcher(sheets, DATABASE_PATH) as dispatcher,

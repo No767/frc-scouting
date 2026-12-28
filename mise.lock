@@ -82,6 +82,39 @@ url = "https://github.com/dprint/dprint/releases/download/0.67.1/dprint-x86_64-p
 url_api = "https://api.github.com/repos/dprint/dprint/releases/assets/872117677"
 provenance = "github-attestations"
 
+[[tools.gcloud]]
+version = "596.0.2"
+backend = "vfox:jdx/vfox-gcloud"
+specifiers = ["596.0.2"]
+
+[tools.gcloud."platforms.linux-arm64"]
+checksum = "sha256:c72b2e92bf9ecdc27fe575aabc8e0a16c21a5e5bbcc6963015b7f65c0fe934c1"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.2-linux-arm.tar.gz"
+
+[tools.gcloud."platforms.linux-arm64-musl"]
+checksum = "sha256:c72b2e92bf9ecdc27fe575aabc8e0a16c21a5e5bbcc6963015b7f65c0fe934c1"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.2-linux-arm.tar.gz"
+
+[tools.gcloud."platforms.linux-x64"]
+checksum = "sha256:6bcec95729b083f8f2246748837ce25b99bcc43d4bf4ae88e5ff7f24a9c9b26c"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.2-linux-x86_64.tar.gz"
+
+[tools.gcloud."platforms.linux-x64-musl"]
+checksum = "sha256:6bcec95729b083f8f2246748837ce25b99bcc43d4bf4ae88e5ff7f24a9c9b26c"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.2-linux-x86_64.tar.gz"
+
+[tools.gcloud."platforms.macos-arm64"]
+checksum = "sha256:1c10df44ed632a8fabbcd2c29e1bfea8afa3b4554aa89e1a816a659e1b3eef72"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.2-darwin-arm.tar.gz"
+
+[tools.gcloud."platforms.macos-x64"]
+checksum = "sha256:9929af02ef88f18d01edcd9a18c6151ccbce65540d0ae394611ebd7b76f07062"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.2-darwin-x86_64.tar.gz"
+
+[tools.gcloud."platforms.windows-x64"]
+checksum = "sha256:5be7c23d6554e82eb2544e19760243b1805edfcadbbd878bda958c0a571b1e1c"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.2-windows-x86_64-bundled-python.zip"
+
 [[tools.node]]
 version = "26.15.0"
 backend = "core:node"

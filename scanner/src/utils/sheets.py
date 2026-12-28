@@ -5,12 +5,14 @@ from typing import (
     TYPE_CHECKING,
     Any,
     ClassVar,
+    Optional,
     Self,
     TypedDict,
     Unpack,
 )
 from urllib.parse import quote
 
+import google.auth
 import msgspec
 from google.auth.aio.transport.sessions import AsyncAuthorizedSession
 from google.oauth2.service_account import Credentials
@@ -31,10 +33,12 @@ if TYPE_CHECKING:
     )
     from aiohttp.typedefs import LooseCookies, LooseHeaders, Query, StrOrURL
     from google.auth.aio.transport import Response
+    from google.auth.credentials import Credentials as AuthCredentials
 
-    from main import ScanRecord
+    from main import ScanRecord, ServiceAccount
 
 AUTH_URL = "https://oauth2.googleapis.com/token"
+SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 REMARKS = (
     "Not on Field",
     "Stopped Moving",
@@ -116,22 +120,31 @@ class Route:
 
 
 class SheetClient:
+    credentials: AuthCredentials
     session: AsyncAuthorizedSession
 
     def __init__(
-        self, client_email: str, private_key: str, spreadsheet_key: str
+        self,
+        spreadsheet_key: str,
+        tab_name: str,
+        *,
+        credentials: Optional[ServiceAccount],
     ) -> None:
         self.spreadsheet_key = spreadsheet_key
+        self.tab_name = tab_name
         self.decoder = msgspec.json.Decoder(type=SheetRecords)
 
-        self.credentials = Credentials.from_service_account_info(
-            {
-                "client_email": client_email,
-                "private_key": private_key,
-                "token_uri": AUTH_URL,
-            },
-            scopes=["https://www.googleapis.com/auth/spreadsheets"],
-        )
+        if credentials:
+            self.credentials = Credentials.from_service_account_info(
+                {
+                    "client_email": credentials.client_email,
+                    "private_key": credentials.private_key,
+                    "token_uri": AUTH_URL,
+                },
+                scopes=SCOPES,
+            )
+        else:
+            self.credentials, _ = google.auth.default(scopes=SCOPES)
 
     async def __aenter__(self) -> Self:
         self.session = AsyncAuthorizedSession(self.credentials)
@@ -157,13 +170,13 @@ class SheetClient:
             "GET",
             "{spreadsheet_key}/values/{range}",
             spreadsheet_key=self.spreadsheet_key,
-            range="new_scans",
+            range=self.tab_name,
         )
         append_route = Route(
             "POST",
             "{spreadsheet_key}/values/{range}:append",
             spreadsheet_key=self.spreadsheet_key,
-            range="new_scans!A1",
+            range=f"{self.tab_name}!A1",
         )
 
         response = await self._request(route)
