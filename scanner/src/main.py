@@ -286,9 +286,19 @@ app = App(name="scanner")
 @app.default
 async def main(
     *,
-    database_path: Annotated[Path, Parameter(env_var="DATABASE_PATH", validator=validators.Path(exists=True, dir_okay=False))] = DATABASE_PATH,
+    database_path: Annotated[
+        Path,
+        Parameter(
+            env_var="DATABASE_PATH",
+            validator=validators.Path(exists=True, dir_okay=False),
+        ),
+    ] = DATABASE_PATH,
     service_account_file: Annotated[
-        Optional[Path], Parameter(env_var="SERVICE_ACCOUNT_FILE", validator=validators.Path(exists=True, dir_okay=False))
+        Optional[Path],
+        Parameter(
+            env_var="SERVICE_ACCOUNT_FILE",
+            validator=validators.Path(exists=True, dir_okay=False),
+        ),
     ] = None,
 ) -> None:
     query = """
