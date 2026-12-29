@@ -126,15 +126,15 @@ jobs:
         run: |
           uv sync --frozen --group lint
 
-      - name: Check typing
+      - name: Check typing via ty
         run: |
           uv run --frozen ty check src --error-on-warning
 
-      - name: Check codebase
+      - name: Check codebase via ruff
         run: |
           uv run --frozen ruff check src --exit-non-zero-on-fix
 
-      - name: Check for formatting
+      - name: Check for formatting via ruff
         run: |
           uv run --frozen ruff format src --check
 
