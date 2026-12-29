@@ -6,6 +6,8 @@ dprint = "0.67.1"
 uv = "0.14.0"
 atlas = "1.4.0"
 gcloud = "596.0.2"
+gum = "2.0.2"
+yq = "4.55.1"
 
 [settings]
 experimental = true
