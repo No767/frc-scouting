@@ -153,7 +153,7 @@ class KeyboardInterruptHandler:
         self.core = core
         self._task: Optional[asyncio.Task] = None
 
-    def __call__(self) -> None:
+    def __call__(self, *args: Any) -> None:  # ruff: ignore[ANN401]
         if self._task:
             raise KeyboardInterrupt
         self._task = self.core.loop.create_task(self.core.serial.close())
