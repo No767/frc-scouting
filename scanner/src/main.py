@@ -96,7 +96,7 @@ class ServiceAccount(msgspec.Struct, frozen=True):
             return msgspec.json.decode(f.read(), type=ServiceAccount)
 
 
-class ScannerConfig(msgspec.Struct):
+class ScannerConfig(msgspec.Struct, frozen=True):
     serial_port: str
     spreadsheet_key: str
     tab_name: str

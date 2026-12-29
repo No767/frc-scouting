@@ -3,28 +3,31 @@ name = "scanner"
 version = "0.1.0"
 requires-python = ">=3.12,<4"
 dependencies = [
-    "aiohttp[speedups]~=3.14.5",
-    "apsw~=3.55.0.0",
-    "blake3~=1.0.12",
-    "cyclopts~=5.8.1",
-    "google-auth[aiohttp]~=2.63.7",
-    "msgspec~=0.23.0",
-    "pillow>=13.0.0",
-    "pyyaml~=6.0.5",
-    "serialx~=1.15.1",
-    "uvloop~=0.24.0; sys_platform != 'win32'",
-    "yarl~=1.25.1",
-    "zxing-cpp>=3.2.2",
+  "aiohttp[speedups]~=3.14.5",
+  "apsw~=3.55.0.0",
+  "blake3~=1.0.12",
+  "cyclopts~=5.8.1",
+  "google-auth[aiohttp]~=2.63.7",
+  "msgspec~=0.23.0",
+  "pyyaml~=6.0.5",
+  "serialx~=1.15.1",
+  "uvloop~=0.24.0; sys_platform != 'win32'",
+  "yarl~=1.25.1",
 ]
 
 [dependency-groups]
 dev = [
-  { include-group = "lint" }
+  { include-group = "lint" },
+  { include-group = "read" }
 ]
 lint = [
   "yamllint~=1.38.0",
   "ruff~=0.17.8",
   "ty==1.5.0",
+]
+read = [
+    "pillow~=13.0.0",
+    "zxing-cpp~=3.2.3"
 ]
 
 [tool.ty.src]

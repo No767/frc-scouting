@@ -1,4 +1,4 @@
-#Requires -Version 7.4
+#Requires -Version 7.6
 [CmdletBinding()]
 param(
     [string]$DatabasePath = (Join-Path $PSScriptRoot 'scans.db'),
@@ -12,7 +12,8 @@ $PSNativeCommandUseErrorActionPreference = $true
 $RootDir = $PSScriptRoot
 
 $Config = Join-Path $RootDir 'config.yml'
-$Schema = Join-Path $RootDir 'src' 'schema.sql'
+$SourceDir = Join-Path $RootDir 'src'
+$Schema = Join-Path $SourceDir 'schema.sql'
 
 if (-not [Console]::IsErrorRedirected -and -not $env:NO_COLOR) {
     $Blue = $PSStyle.Bold + $PSStyle.Foreground.Blue
@@ -86,4 +87,4 @@ $To, $Url = "file://$Schema", "sqlite://$DatabasePath" -replace '\\', '/'
 atlas schema apply --auto-approve --to $To --url $Url --dev-url 'sqlite://dev?mode=memory'
 
 log "starting the scanner"
-uv run (Join-Path $RootDir 'src' 'main.py') --database-path $DatabasePath
+uv run (Join-Path $SourceDir 'main.py') --database-path $DatabasePath

@@ -8,6 +8,13 @@ atlas = "1.4.0"
 gcloud = "596.0.2"
 gum = "2.0.2"
 yq = "4.55.1"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+powershell = "7.7.1"
+act = "0.2.99"
+
+[hooks]
+postinstall = "pwsh -NoProfile -Command \"Install-PSResource PSScriptAnalyzer -Version 1.25.0 -TrustRepository\""
 
 [settings]
 experimental = true
@@ -18,61 +25,54 @@ pin = true
 [tasks."web:dev"]
 alias = ["web:up"]
 description = "Start frontend development server. Save file(s) to see changes"
-env._.path = "./web/node_modules/.bin"
+env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
 run = "vite dev --port 8000"
 
 [tasks."web:install"]
 description = "Pulls dependencies through pnpm"
-env._.path = "./web/node_modules/.bin"
+env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
 run = "pnpm install"
 
 [tasks."web:build"]
 description = "Builds the frontend for distribution/preview"
-env._.path = "./web/node_modules/.bin"
+env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
 run = "tsc -b && vite build"
 
 [tasks."web:preview"]
 description = "Previews frontend"
-env._.path = "./web/node_modules/.bin"
+env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
 run = "vite preview"
 
 [tasks."web:clean-preview"]
 description = "Cleans out dist and then previews frontend"
-env._.path = "./web/node_modules/.bin"
+env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
 run = ["rm -r dist", "tsc -b && vite build", "vite preview"]
 
 [tasks."web:lint"]
 description = "Lints the react codebase"
-env._.path = "./web/node_modules/.bin"
+env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
-run = ["oxlint --type-aware --type-check --deny-warnings src", "eslint src --cache --cache-location .eslintcache"]
+run = [
+  "oxlint --type-aware --type-check --deny-warnings src",
+  "eslint src --cache --cache-strategy content --cache-location .eslintcache --max-warnings 0",
+]
 
 [tasks."web:format"]
 description = "Formats the react codebase"
-env._.path = "./web/node_modules/.bin"
+env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
 run = "oxfmt --write src"
 
 [tasks."web:check"]
 description = "Lints and formats the react codebase"
-env._.path = "./web/node_modules/.bin"
+env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
 run = [{ "task" = "web:lint" }, { "task" = "web:format" }]
-
-[tasks."dprint:format"]
-description = "Formats files via dprint"
-dir = "{{ config_root }}"
-run = "dprint fmt"
-
-[tasks."dprint:format:check"]
-description = "Checks for unformatted changes"
-dir = "{{ config_root }}"
-run = "dprint check"
 
 [tasks."scanner:lint"]
 description = "Lints the codebase by type checking and general linting"
@@ -94,3 +94,44 @@ run = [{ task = "scanner:lint" }, { task = "scanner:format" }]
 description = "Applies schema diffs to database"
 dir = "{{ config_root }}/scanner"
 run = "atlas schema apply --auto-approve --env dev"
+
+[tasks."configs:lint"]
+description = "Lints through our YAML configs"
+env._.path = "{{ config_root }}/scanner/.venv/bin"
+dir = "{{ config_root }}"
+run = "yamllint --strict ."
+
+[tasks."configs:format"]
+description = "Formats all of our configs"
+dir = "{{ config_root }}"
+run = "dprint fmt"
+
+[tasks."configs:format:check"]
+description = "Checks for unformatted changes"
+dir = "{{ config_root }}"
+run = "dprint check"
+
+[tasks."configs:check"]
+description = "Checks configs"
+run = [{ task = "configs:lint" }, { task = "configs:format" }]
+
+[tasks."scripts:lint"]
+description = "Lints all bash scripts via Shellcheck"
+dir = "{{ config_root }}"
+run = """
+#!/usr/bin/env bash
+
+shopt -s globstar nullglob dotglob
+shellcheck {{ config_root }}/**/*.sh
+"""
+run_windows = "pwsh -NoProfile -File scripts/lint.ps1"
+
+[tasks."scripts:format"]
+description = "Formats all bash scripts via shfmt"
+dir = "{{ config_root }}"
+run = 'dprint fmt "**/*.sh"'
+run_windows = 'dprint fmt "**/*.{ps1,psd1}"'
+
+[tasks."scripts:check"]
+description = "Lints and formats all bash scripts"
+run = [{ task = "scripts:lint" }, { task = "scripts:format" }]
