@@ -1,19 +1,21 @@
 [tools]
-node = "26.15.0"
-pnpm = "12.29.0"
+node = "26.15.1"
+pnpm = "12.31.0"
 
-dprint = "0.67.1"
 uv = "0.14.0"
 atlas = "1.4.0"
 gcloud = "596.0.2"
-gum = "2.0.2"
+
 yq = "4.55.1"
+gum = "2.0.2"
+
+# Linting and formatting
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
-powershell = "7.7.1"
-act = "0.2.99"
+dprint = "0.67.2"
 
-[hooks]
+[tools.powershell]
+version = "7.7.1"
 postinstall = "pwsh -NoProfile -Command \"Install-PSResource PSScriptAnalyzer -Version 1.25.0 -TrustRepository\""
 
 [settings]
