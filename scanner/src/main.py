@@ -320,7 +320,11 @@ async def main(
         ScannerCore(config) as scanner,
         ScanDispatcher(sheets, database_path) as dispatcher,
     ):
-        if sys.platform != "win32":
+        # See: https://github.com/python/cpython/issues/137863#issuecomment-3194171852
+        if sys.platform == "win32":
+            signal.signal(signal.SIGTERM, KeyboardInterruptHandler(scanner))
+            signal.signal(signal.SIGINT, KeyboardInterruptHandler(scanner))
+        else:
             scanner.loop.add_signal_handler(
                 signal.SIGTERM, KeyboardInterruptHandler(scanner)
             )
