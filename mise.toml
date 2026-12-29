@@ -74,6 +74,17 @@ env._.path = "{{ config_root }}/web/node_modules/.bin"
 dir = "{{ config_root }}/web"
 run = [{ "task" = "web:lint" }, { "task" = "web:format" }]
 
+[tasks."scanner:up"]
+alias = ["scanner:start"]
+description = "Starts the scanner program up"
+dir = "{{ config_root }}/scanner"
+run = "uv run python src/main.py"
+
+[tasks."scanner:schema:apply"]
+description = "Applies schema diffs to database"
+dir = "{{ config_root }}/scanner"
+run = "atlas schema apply --auto-approve --env dev"
+
 [tasks."scanner:lint"]
 description = "Lints the codebase by type checking and general linting"
 dir = "{{ config_root }}/scanner"
@@ -89,11 +100,6 @@ run = "ruff format src"
 [tasks."scanner:check"]
 description = "Lint and format scanner codebase"
 run = [{ task = "scanner:lint" }, { task = "scanner:format" }]
-
-[tasks."scanner:schema:apply"]
-description = "Applies schema diffs to database"
-dir = "{{ config_root }}/scanner"
-run = "atlas schema apply --auto-approve --env dev"
 
 [tasks."configs:lint"]
 description = "Lints through our YAML configs"
