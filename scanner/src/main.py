@@ -320,12 +320,13 @@ async def main(
         ScannerCore(config) as scanner,
         ScanDispatcher(sheets, database_path) as dispatcher,
     ):
-        scanner.loop.add_signal_handler(
-            signal.SIGTERM, KeyboardInterruptHandler(scanner)
-        )
-        scanner.loop.add_signal_handler(
-            signal.SIGINT, KeyboardInterruptHandler(scanner)
-        )
+        if sys.platform != "win32":
+            scanner.loop.add_signal_handler(
+                signal.SIGTERM, KeyboardInterruptHandler(scanner)
+            )
+            scanner.loop.add_signal_handler(
+                signal.SIGINT, KeyboardInterruptHandler(scanner)
+            )
 
         apsw.bestpractice.apply(
             (
