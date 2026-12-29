@@ -82,10 +82,8 @@ if (-not (Test-Path -LiteralPath "$env:APPDATA\gcloud\application_default_creden
 }
 
 log "applying schema to $DatabasePath"
-atlas schema apply --auto-approve `
-    --to "file://$Schema" `
-    --url "sqlite://$DatabasePath" `
-    --dev-url 'sqlite://dev?mode=memory'
+$To, $Url = "file://$Schema", "sqlite://$DatabasePath" -replace '\\', '/'
+atlas schema apply --auto-approve --to $To --url $Url --dev-url 'sqlite://dev?mode=memory'
 
 log "starting the scanner"
 uv run (Join-Path $RootDir 'src' 'main.py') --database-path $DatabasePath
