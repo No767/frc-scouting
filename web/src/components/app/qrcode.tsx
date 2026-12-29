@@ -20,7 +20,7 @@ export function QRCode({ value, className }: Readonly<QRCodeProps>) {
     <QRCodeSVG
       value={value}
       size={300}
-      level="H"
+      level="M"
       imageSettings={QR_IMAGE}
       className={cn(
         "mx-auto h-auto w-full max-w-xs [&_image]:[clip-path:inset(0_round_2px)]",

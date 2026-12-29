@@ -17,3 +17,5 @@ todos.json
 .playwright
 .claude
 .audit
+.audits
+config.yml

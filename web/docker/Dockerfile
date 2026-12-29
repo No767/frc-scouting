@@ -5,7 +5,7 @@ ENV PATH="$PNPM_HOME/bin:$PATH"
 ENV PNPM_CONFIG_ADD_MISSING_PEER_TYPES=true
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl libatomic1  \
+ && apt-get install -y --no-install-recommends ca-certificates curl libatomic1 \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /website

@@ -1,0 +1,236 @@
+name: Lint
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  changes:
+    name: Determine Changes
+    runs-on: ubuntu-26.04
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      scanner: ${{ steps.filter.outputs.scanner }}
+      web: ${{ steps.filter.outputs.web }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Determine changed files
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        id: filter
+        with:
+          filters: |
+            scanner:
+              - 'scanner/**'
+
+            web:
+              - 'web/**'
+
+  web:
+    name: Check Web
+    runs-on: ubuntu-26.04
+
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
+
+    defaults:
+      run:
+        working-directory: web
+
+    env:
+      ESLINT_CACHE_DIR: /tmp/.eslintcache
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: lts/*
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: latest
+
+      - name: Restore ESLint cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ env.ESLINT_CACHE_DIR }}
+          key: eslint-${{ runner.os }}-${{ hashFiles('web/eslint.config.js') }}
+          restore-keys: |
+            eslint-${{ runner.os }}-${{ hashFiles('web/eslint.config.js') }}
+            eslint-${{ runner.os }}
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Check codebase via Oxlint
+        run: |
+          pnpm exec oxlint --type-check --type-aware --deny-warnings src
+
+      - name: Check codebase via ESLint
+        run: |
+          pnpm exec eslint src --cache --cache-strategy content --cache-location $ESLINT_CACHE_DIR --max-warnings 0
+
+      - name: Check for formatting
+        run: |
+          pnpm exec oxfmt --check src
+
+  scanner:
+    name: Check Scanner
+    runs-on: ubuntu-26.04
+
+    needs: changes
+    if: ${{ needs.changes.outputs.scanner == 'true' }}
+
+    defaults:
+      run:
+        working-directory: scanner
+
+    env:
+      UV_NO_DEV: true
+      UV_NO_DEFAULT_GROUPS: true
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: 3.x
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest
+          enable-cache: true
+
+      - name: Install dependencies
+        run: |
+          uv sync --frozen --group lint
+
+      - name: Check typing via ty
+        run: |
+          uv run --frozen ty check src --error-on-warning
+
+      - name: Check codebase via ruff
+        run: |
+          uv run --frozen ruff check src --exit-non-zero-on-fix
+
+      - name: Check for formatting via ruff
+        run: |
+          uv run --frozen ruff format src --check
+
+  configs:
+    name: Check Configs
+    runs-on: ubuntu-26.04
+
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
+
+    env:
+      DPRINT_VERSION: 0.67.2
+
+      UV_PROJECT: scanner
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: 3.x
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest
+          enable-cache: true
+
+      - name: Install dependencies
+        run: |
+          uv sync --frozen --group lint
+
+      - name: Check YAML files
+        run: |
+          uv run --frozen yamllint --strict .
+
+      - name: Check for formatting
+        uses: dprint/check@371a959e3c77f34a76a03d2c50df2e3f2302d016 # v2.6
+        with:
+          dprint-version: ${{ env.DPRINT_VERSION }}
+          args: "'**/*.{yml,yaml,json,toml}' '**/.yamllint'"
+
+  scripts:
+    name: Check Scripts
+    runs-on: ubuntu-26.04
+
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
+
+    env:
+      DPRINT_VERSION: 0.67.2
+
+      SHELLCHECK_VERSION: 0.12.0
+      SHFMT_VERSION: 3.15.0
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install tools
+        run: |
+          OS=$(uname | tr '[:upper:]' '[:lower:]')
+
+          ARCH=$(uname -m)
+          case $ARCH in
+            aarch64) ARCH="arm64";;
+            x86_64) ARCH="amd64";;
+            *) echo "no prebuilt binaries are available" >&2; exit 1 ;;
+          esac
+
+          case "$OS-$ARCH" in
+            darwin-amd64 | darwin-arm64 | linux-amd64 | linux-arm64) ;;
+            *) echo "no pre-built binaries for $OS-$ARCH" >&2; exit 1 ;;
+          esac
+
+          curl --proto "=https" -fsSL "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.$(uname -m).tar.gz" \
+            | tar -xz -C /tmp --strip-components=1 "shellcheck-v${SHELLCHECK_VERSION}/shellcheck"
+          curl --proto "=https" -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${ARCH}" \
+            -o /tmp/shfmt
+
+          sudo install -m 0755 /tmp/shellcheck /tmp/shfmt /usr/local/bin/
+
+      - name: Check Bash scripts
+        run: |
+          shopt -s globstar nullglob dotglob
+          shellcheck ${{ github.workspace }}/**/*.sh
+
+      - name: Check PowerShell scripts
+        run: pwsh -NoProfile -File scripts/lint.ps1
+
+      - name: Check for formatting
+        uses: dprint/check@371a959e3c77f34a76a03d2c50df2e3f2302d016 # v2.6
+        with:
+          dprint-version: ${{ env.DPRINT_VERSION }}
+          args: "**/*.{sh,bats,ps1,psd1}"
