@@ -10,8 +10,8 @@ interface QRCodeProps {
 
 const QR_IMAGE = {
   src: beakleLogo,
-  height: 70,
-  width: 70,
+  height: 35,
+  width: 35,
   excavate: true,
 };
 

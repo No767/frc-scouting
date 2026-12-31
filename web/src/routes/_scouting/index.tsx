@@ -6,6 +6,7 @@ import { cn } from "cn";
 import { openDB } from "idb";
 import { ChevronDown, MapPin, User } from "lucide-react";
 import { type ChangeEvent, useCallback, useMemo, useState } from "react";
+import stringByteSlice from "string-byte-slice";
 import { z } from "zod";
 
 import beakleLogo from "@/assets/beakle.png";
@@ -34,6 +35,7 @@ import {
   type Step,
   COMMENTS,
   EVENT_CODES,
+  getByteLength,
   POSITIONS,
   startSchema,
   STEPS,
@@ -448,6 +450,24 @@ function ScoutingIndexPage() {
   const handleCommentsChange = useCallback(
     (value: string[]) => {
       form.setFieldValue("comments", value);
+    },
+    [form],
+  );
+
+  const handleNotesChange = useCallback(
+    (event: ChangeEvent<HTMLTextAreaElement>) => {
+      if (getByteLength(event.target.value) <= NOTES_MAX_LENGTH) {
+        form.setFieldValue("notes", event.target.value);
+      } else {
+        const { value, selectionStart } = event.target;
+        const leadingText = value.slice(0, selectionStart);
+        const tail = value.slice(selectionStart);
+
+        form.setFieldValue(
+          "notes",
+          stringByteSlice(leadingText, 0, NOTES_MAX_LENGTH - getByteLength(tail)) + tail,
+        );
+      }
     },
     [form],
   );
@@ -925,21 +945,20 @@ function ScoutingIndexPage() {
                     <span
                       className={cn(
                         "text-[13px] max-lg:landscape:text-xs",
-                        field.state.value.length >= NOTES_MAX_LENGTH
+                        getByteLength(field.state.value) >= NOTES_MAX_LENGTH
                           ? "text-destructive"
                           : "text-muted-foreground",
                       )}
                     >
-                      {field.state.value.length}/{NOTES_MAX_LENGTH} characters
+                      {getByteLength(field.state.value)}/{NOTES_MAX_LENGTH} characters
                     </span>
                   </div>
                   <Textarea
                     id="notes"
                     name="notes"
-                    maxLength={NOTES_MAX_LENGTH}
                     placeholder="Type additional comments here."
                     value={field.state.value}
-                    onChange={handleText}
+                    onChange={handleNotesChange}
                     className={cn(
                       "min-h-22 rounded-[16px] px-4 py-3",
                       "sm:min-h-26 sm:rounded-[18px] sm:px-4.5 sm:py-3.5 md:text-[15px]",
